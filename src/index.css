@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --dn-ground: #F5F7F8;
+  --dn-surface: #FFFFFF;
+  --dn-surface-alt: #EEF3F5;
+  --dn-border: #D9E2E6;
+  --dn-ink: #102229;
+  --dn-ink-muted: #4A5D66;
+  --dn-accent: #0E6F78;
+  --dn-accent-hover: #0A5860;
+  --dn-accent-soft: #E3F1F2;
+  --dn-ok: #166534;
+  --dn-ok-soft: #E6F4EA;
+  --dn-warn: #9A3412;
+  --dn-warn-soft: #FEF3C7;
+  --dn-danger: #991B1B;
+  --dn-danger-soft: #FEE2E2;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--dn-ground);
+    color: var(--dn-ink);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--dn-accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.arch-layer {
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arch-layer {
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

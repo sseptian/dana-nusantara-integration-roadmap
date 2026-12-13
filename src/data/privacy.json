@@ -1,0 +1,109 @@
+{
+  "dpoInfo": {
+    "namaPejabat": "Nadia Kusumawardani, S.H., CIPP/A",
+    "jabatan": "Pejabat Pelindungan Data Pribadi (DPO)",
+    "emailKontak": "pdp@dananusantara-demo.id",
+    "sopBreach": "3 × 24 jam",
+    "deskripsiSop": "Wajib menyampaikan pemberitahuan tertulis kepada subjek data dan otoritas pelindungan data paling lambat 3 × 24 jam sejak kegagalan pelindungan data teridentifikasi.",
+    "latihanTerakhir": "18 November 2026 (Simulasi Tabletop)"
+  },
+  "consents": [
+    {
+      "id": "CNS-2026-01",
+      "customerId": "CUST-1001",
+      "nasabah": "Budi Santoso",
+      "tujuan": "Penilaian kelayakan kredit & pelaporan SLIK",
+      "jenisData": "NIK, penghasilan, riwayat angsuran",
+      "versiPemberitahuan": "v2.4 (UU PDP)",
+      "waktu": "2026-12-08 14:18 WIB",
+      "status": "Aktif"
+    },
+    {
+      "id": "CNS-2026-02",
+      "customerId": "CUST-1001",
+      "nasabah": "Budi Santoso",
+      "tujuan": "Verifikasi biometrik e-KYC",
+      "jenisData": "Foto KTP, pemindaian wajah (liveness)",
+      "versiPemberitahuan": "v2.4 (UU PDP)",
+      "waktu": "2026-12-08 14:19 WIB",
+      "status": "Aktif"
+    },
+    {
+      "id": "CNS-2026-03",
+      "customerId": "CUST-1002",
+      "nasabah": "Siti Rahmawati",
+      "tujuan": "Penawaran produk & promosi personal",
+      "jenisData": "Nomor telepon, email, segmen produk",
+      "versiPemberitahuan": "v2.4 (UU PDP)",
+      "waktu": "2026-11-12 09:30 WIB",
+      "status": "Dicabut"
+    },
+    {
+      "id": "CNS-2026-04",
+      "customerId": "CUST-1002",
+      "nasabah": "Siti Rahmawati",
+      "tujuan": "Pemrosesan administrasi kontrak pinjaman",
+      "jenisData": "NIK, rekening pencairan, jadwal bayar",
+      "versiPemberitahuan": "v2.4 (UU PDP)",
+      "waktu": "2026-07-03 10:05 WIB",
+      "status": "Aktif"
+    },
+    {
+      "id": "CNS-2026-05",
+      "customerId": "CUST-1003",
+      "nasabah": "Hendra Wijaya",
+      "tujuan": "Autodebit angsuran bulanan",
+      "jenisData": "Token rekening bank, jadwal tagihan",
+      "versiPemberitahuan": "v2.4 (UU PDP)",
+      "waktu": "2026-02-14 13:22 WIB",
+      "status": "Aktif"
+    },
+    {
+      "id": "CNS-2026-06",
+      "customerId": "CUST-1004",
+      "nasabah": "Dewi Lestari",
+      "tujuan": "Penilaian kredit & penagihan terjadwal",
+      "jenisData": "NIK, alamat domisili, nomor kontak",
+      "versiPemberitahuan": "v2.4 (UU PDP)",
+      "waktu": "2026-10-15 16:40 WIB",
+      "status": "Aktif"
+    }
+  ],
+  "ropa": [
+    {
+      "id": "ROPA-01",
+      "aktivitas": "Verifikasi identitas & e-KYC calon peminjam",
+      "dasarPemrosesan": "Persetujuan eksplisit & Kewajiban hukum (POJK)",
+      "sistem": "Mobile App, Kong Gateway, Layanan e-KYC, Vault",
+      "retensi": "5 tahun setelah hubungan usaha berakhir"
+    },
+    {
+      "id": "ROPA-02",
+      "aktivitas": "Penilaian risiko kredit otomatis (Credit Scoring)",
+      "dasarPemrosesan": "Pelaksanaan perjanjian & Kepentingan sah terukur",
+      "sistem": "Kafka, Scoring Service, Core Lending, BigQuery",
+      "retensi": "5 tahun sesuai arsip evaluasi kredit"
+    },
+    {
+      "id": "ROPA-03",
+      "aktivitas": "Pencairan dana dan rekonsiliasi angsuran",
+      "dasarPemrosesan": "Pelaksanaan perjanjian kredit",
+      "sistem": "Core Lending, Payment Gateway, Accounting/ERP",
+      "retensi": "10 tahun sesuai peraturan pembukuan keuangan"
+    },
+    {
+      "id": "ROPA-04",
+      "aktivitas": "Pelaporan berkala ke OJK dan SLIK",
+      "dasarPemrosesan": "Kewajiban hukum regulator sektor jasa keuangan",
+      "sistem": "BigQuery, DataHub, Pipeline OJK/SLIK",
+      "retensi": "10 tahun arsip kepatuhan regulator"
+    },
+    {
+      "id": "ROPA-05",
+      "aktivitas": "Penanganan tiket keluhan & layanan Customer 360",
+      "dasarPemrosesan": "Pelaksanaan perjanjian & Persetujuan subjek data",
+      "sistem": "CRM, Kong API Gateway, Layanan Notifikasi",
+      "retensi": "3 tahun sejak penyelesaian tiket"
+    }
+  ]
+}

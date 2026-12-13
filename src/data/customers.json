@@ -1,0 +1,323 @@
+[
+  {
+    "id": "CUST-1001",
+    "nama": "Budi Santoso",
+    "nik": "3174051208920004",
+    "telepon": "0812-8840-2190",
+    "email": "budi.santoso@contoh.id",
+    "kota": "Jakarta Selatan",
+    "segmenRisiko": "Rendah (Tier A)",
+    "tanggalGabung": "2024-03-14",
+    "pekerjaan": "Karyawan Swasta — Manufaktur",
+    "ekyc": {
+      "status": "Terverifikasi",
+      "skorBiometrik": 98.4,
+      "waktuVerifikasi": "14 detik",
+      "sumber": "Dukcapil + Liveness Detection",
+      "terakhirDiperbarui": "2026-12-10 09:15"
+    },
+    "riwayatPinjaman": [
+      {
+        "kode": "LN-2025-0412",
+        "produk": "Dana Tunai Karyawan",
+        "nominal": 8000000,
+        "tenor": 6,
+        "status": "Lunas",
+        "tanggalPengajuan": "2025-05-02"
+      },
+      {
+        "kode": "LN-2026-0891",
+        "produk": "Dana Tunai Karyawan",
+        "nominal": 12000000,
+        "tenor": 12,
+        "status": "Aktif",
+        "tanggalPengajuan": "2026-04-18"
+      }
+    ],
+    "pembayaran": {
+      "tagihanBerikutnya": 1185000,
+      "jatuhTempo": "2026-12-25",
+      "statusTepatWaktu": "100% tepat waktu (14/14 cicilan)",
+      "kanalFavorit": "Virtual Account BCA",
+      "riwayat": [
+        {
+          "id": "PAY-9012",
+          "tanggal": "2026-11-24",
+          "nominal": 1185000,
+          "kanal": "VA BCA",
+          "status": "Lunas"
+        },
+        {
+          "id": "PAY-8841",
+          "tanggal": "2026-10-25",
+          "nominal": 1185000,
+          "kanal": "VA BCA",
+          "status": "Lunas"
+        }
+      ]
+    },
+    "tiketKeluhan": [
+      {
+        "kode": "TKT-3304",
+        "subjek": "Konfirmasi percepatan pelunasan sebagian",
+        "status": "Selesai",
+        "tanggal": "2026-11-05",
+        "sla": "2 jam 15 menit"
+      }
+    ],
+    "logInteraksi": [
+      {
+        "waktu": "2026-12-08 14:20",
+        "kanal": "Aplikasi Mobile",
+        "ringkasan": "Simulasi pinjaman baru nominal Rp 15.000.000"
+      },
+      {
+        "waktu": "2026-11-05 11:02",
+        "kanal": "WhatsApp CS",
+        "ringkasan": "Menanyakan simulasi pelunasan dipercepat untuk LN-2026-0891"
+      }
+    ],
+    "consentStatus": {
+      "pemrosesanKredit": "Aktif",
+      "biometrikEkyc": "Aktif",
+      "penawaranProduk": "Aktif",
+      "versiPemberitahuan": "v2.4 (UU PDP)"
+    },
+    "duplicateCandidate": null
+  },
+  {
+    "id": "CUST-1002",
+    "nama": "Siti Rahmawati",
+    "nik": "3273024907890012",
+    "telepon": "0813-2201-7745",
+    "email": "siti.rahma@contoh.id",
+    "kota": "Bandung",
+    "segmenRisiko": "Menengah (Tier B)",
+    "tanggalGabung": "2024-08-21",
+    "pekerjaan": "Pemilik Usaha Kuliner",
+    "ekyc": {
+      "status": "Terverifikasi",
+      "skorBiometrik": 95.8,
+      "waktuVerifikasi": "19 detik",
+      "sumber": "Dukcapil + OCR KTP",
+      "terakhirDiperbarui": "2026-11-28 16:40"
+    },
+    "riwayatPinjaman": [
+      {
+        "kode": "LN-2025-1104",
+        "produk": "Modal Kerja Mikro",
+        "nominal": 10000000,
+        "tenor": 6,
+        "status": "Lunas",
+        "tanggalPengajuan": "2025-10-11"
+      },
+      {
+        "kode": "LN-2026-1420",
+        "produk": "Modal Kerja Mikro",
+        "nominal": 18000000,
+        "tenor": 12,
+        "status": "Aktif",
+        "tanggalPengajuan": "2026-07-03"
+      }
+    ],
+    "pembayaran": {
+      "tagihanBerikutnya": 1760000,
+      "jatuhTempo": "2026-12-20",
+      "statusTepatWaktu": "92% tepat waktu (1 terlambat 2 hari)",
+      "kanalFavorit": "QRIS Dinamis",
+      "riwayat": [
+        {
+          "id": "PAY-9088",
+          "tanggal": "2026-11-20",
+          "nominal": 1760000,
+          "kanal": "QRIS",
+          "status": "Lunas"
+        },
+        {
+          "id": "PAY-8710",
+          "tanggal": "2026-10-22",
+          "nominal": 1760000,
+          "kanal": "VA Mandiri",
+          "status": "Lunas (Terlambat 2 hari)"
+        }
+      ]
+    },
+    "tiketKeluhan": [
+      {
+        "kode": "TKT-3419",
+        "subjek": "Notifikasi tagihan ganda dari akun lama",
+        "status": "Terbuka",
+        "tanggal": "2026-12-11",
+        "sla": "Menunggu verifikasi profil"
+      }
+    ],
+    "logInteraksi": [
+      {
+        "waktu": "2026-12-11 10:12",
+        "kanal": "Telepon CS",
+        "ringkasan": "Melaporkan SMS tagihan dari akun lama dengan nomor HP sebelumnya"
+      },
+      {
+        "waktu": "2026-11-20 09:45",
+        "kanal": "Aplikasi Mobile",
+        "ringkasan": "Pembayaran cicilan ke-4 berhasil via QRIS"
+      }
+    ],
+    "consentStatus": {
+      "pemrosesanKredit": "Aktif",
+      "biometrikEkyc": "Aktif",
+      "penawaranProduk": "Dicabut",
+      "versiPemberitahuan": "v2.4 (UU PDP)"
+    },
+    "duplicateCandidate": {
+      "duplicateId": "CUST-0498-OLD",
+      "alasan": "NIK dan tanggal lahir identik dengan profil lama di sistem CRM (perbedaan nomor telepon lama 0815-9900-1122)",
+      "tingkatKemiripan": "99,2%",
+      "estimasiAsIs": "Kondisi as-is mencatat sekitar 8% profil ganda akibat sinkronisasi batch CRM dan Core Lending.",
+      "dataTambahan": {
+        "pinjamanLama": "LN-2024-0211 (Lunas - Rp 5.000.000)",
+        "tiketTerkait": "TKT-1190 (Perubahan nomor HP tahun 2024)"
+      },
+      "merged": false
+    }
+  },
+  {
+    "id": "CUST-1003",
+    "nama": "Hendra Wijaya",
+    "nik": "3578091503850007",
+    "telepon": "0811-3409-8821",
+    "email": "hendra.wijaya@contoh.id",
+    "kota": "Surabaya",
+    "segmenRisiko": "Rendah (Tier A)",
+    "tanggalGabung": "2023-11-09",
+    "pekerjaan": "Supervisor Logistik",
+    "ekyc": {
+      "status": "Terverifikasi",
+      "skorBiometrik": 99.1,
+      "waktuVerifikasi": "11 detik",
+      "sumber": "Dukcapil + Liveness Detection",
+      "terakhirDiperbarui": "2026-09-12 08:30"
+    },
+    "riwayatPinjaman": [
+      {
+        "kode": "LN-2024-0774",
+        "produk": "Dana Tunai Karyawan",
+        "nominal": 15000000,
+        "tenor": 12,
+        "status": "Lunas",
+        "tanggalPengajuan": "2024-09-01"
+      },
+      {
+        "kode": "LN-2026-0519",
+        "produk": "Dana Tunai Karyawan",
+        "nominal": 25000000,
+        "tenor": 24,
+        "status": "Aktif",
+        "tanggalPengajuan": "2026-02-14"
+      }
+    ],
+    "pembayaran": {
+      "tagihanBerikutnya": 1340000,
+      "jatuhTempo": "2026-12-28",
+      "statusTepatWaktu": "100% tepat waktu (21/21 cicilan)",
+      "kanalFavorit": "Autodebit BRI",
+      "riwayat": [
+        {
+          "id": "PAY-9104",
+          "tanggal": "2026-11-28",
+          "nominal": 1340000,
+          "kanal": "Autodebit BRI",
+          "status": "Lunas"
+        },
+        {
+          "id": "PAY-8812",
+          "tanggal": "2026-10-28",
+          "nominal": 1340000,
+          "kanal": "Autodebit BRI",
+          "status": "Lunas"
+        }
+      ]
+    },
+    "tiketKeluhan": [],
+    "logInteraksi": [
+      {
+        "waktu": "2026-11-28 07:05",
+        "kanal": "Push Notifikasi",
+        "ringkasan": "Konfirmasi autodebit cicilan ke-9 berhasil"
+      }
+    ],
+    "consentStatus": {
+      "pemrosesanKredit": "Aktif",
+      "biometrikEkyc": "Aktif",
+      "penawaranProduk": "Aktif",
+      "versiPemberitahuan": "v2.4 (UU PDP)"
+    },
+    "duplicateCandidate": null
+  },
+  {
+    "id": "CUST-1004",
+    "nama": "Dewi Lestari",
+    "nik": "3374116204960003",
+    "telepon": "0857-4120-5598",
+    "email": "dewi.lestari@contoh.id",
+    "kota": "Semarang",
+    "segmenRisiko": "Perlu Pantauan (Tier C)",
+    "tanggalGabung": "2026-01-19",
+    "pekerjaan": "Desainer Lepas",
+    "ekyc": {
+      "status": "Menunggu Pembaruan Foto",
+      "skorBiometrik": 84.2,
+      "waktuVerifikasi": "28 detik",
+      "sumber": "OCR KTP + Review Manual",
+      "terakhirDiperbarui": "2026-12-01 19:05"
+    },
+    "riwayatPinjaman": [
+      {
+        "kode": "LN-2026-1688",
+        "produk": "Dana Cepat Fleksibel",
+        "nominal": 4500000,
+        "tenor": 3,
+        "status": "Aktif",
+        "tanggalPengajuan": "2026-10-15"
+      }
+    ],
+    "pembayaran": {
+      "tagihanBerikutnya": 1620000,
+      "jatuhTempo": "2026-12-15",
+      "statusTepatWaktu": "Tunggakan 2 hari pada cicilan ke-1",
+      "kanalFavorit": "Transfer Bank Mandiri",
+      "riwayat": [
+        {
+          "id": "PAY-8955",
+          "tanggal": "2026-11-17",
+          "nominal": 1620000,
+          "kanal": "VA Mandiri",
+          "status": "Lunas (Terlambat 2 hari)"
+        }
+      ]
+    },
+    "tiketKeluhan": [
+      {
+        "kode": "TKT-3388",
+        "subjek": "Permintaan perpanjangan tanggal jatuh tempo",
+        "status": "Diproses",
+        "tanggal": "2026-12-09",
+        "sla": "Dalam antrean analis"
+      }
+    ],
+    "logInteraksi": [
+      {
+        "waktu": "2026-12-09 15:44",
+        "kanal": "Live Chat",
+        "ringkasan": "Mengajukan penyesuaian tanggal jatuh tempo cicilan terakhir"
+      }
+    ],
+    "consentStatus": {
+      "pemrosesanKredit": "Aktif",
+      "biometrikEkyc": "Aktif",
+      "penawaranProduk": "Aktif",
+      "versiPemberitahuan": "v2.4 (UU PDP)"
+    },
+    "duplicateCandidate": null
+  }
+]

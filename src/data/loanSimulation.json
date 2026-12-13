@@ -1,0 +1,96 @@
+{
+  "toBeSteps": [
+    {
+      "id": "submitted",
+      "title": "Pengajuan diterima",
+      "system": "Kong API Gateway + Kafka Event",
+      "durationSeconds": 18,
+      "description": "Validasi skema payload, otorisasi token Keycloak, dan publikasi event awal ke broker.",
+      "eventTopic": "loan.submitted",
+      "eventSummary": "Permohonan pinjaman tervalidasi dan masuk antrean event real-time."
+    },
+    {
+      "id": "ekyc",
+      "title": "Verifikasi e-KYC",
+      "system": "e-KYC Service + Dukcapil Adapter",
+      "durationSeconds": 54,
+      "description": "Pencocokan NIK, skor biometrik wajah, dan verifikasi liveness otomatis.",
+      "eventTopic": "kyc.verified",
+      "eventSummary": "Identitas terverifikasi dengan skor biometrik 98,4%."
+    },
+    {
+      "id": "scoring",
+      "title": "Credit scoring",
+      "system": "Scoring Service + Kafka Event",
+      "durationSeconds": 48,
+      "description": "Penilaian risiko kredit berbasis ML dan pengecekan riwayat SLIK secara paralel.",
+      "eventTopic": "scoring.completed",
+      "eventSummary": "Skor kredit 762 (Tier A - layak disetujui otomatis)."
+    },
+    {
+      "id": "decision",
+      "title": "Keputusan",
+      "system": "Decision Engine + Core Lending",
+      "durationSeconds": 36,
+      "description": "Penetapan limit, bunga transparan, dan pembuatan akad digital otomatis.",
+      "eventTopic": "loan.approved",
+      "eventSummary": "Pinjaman disetujui otomatis tanpa antrean verifikasi manual."
+    },
+    {
+      "id": "disbursement",
+      "title": "Pencairan",
+      "system": "Payment Gateway + Notification Hub",
+      "durationSeconds": 78,
+      "description": "Instruksi transfer BI-FAST/disbursement ke rekening nasabah dan pengiriman notifikasi.",
+      "eventTopic": "disbursement.sent",
+      "eventSummary": "Dana dikirim ke rekening tujuan dan bukti terkirim via SMS/WhatsApp."
+    }
+  ],
+  "asIsSteps": [
+    {
+      "id": "submitted",
+      "title": "Pengajuan diterima",
+      "system": "Web/Mobile -> Point-to-Point Core Lending",
+      "durationSeconds": 240,
+      "description": "Data masuk ke Core Lending dan menunggu sinkronisasi berkas ke CRM.",
+      "eventTopic": "batch.file.drop",
+      "eventSummary": "Menunggu jadwal transfer file CSV setiap 15 menit."
+    },
+    {
+      "id": "ekyc",
+      "title": "Verifikasi e-KYC",
+      "system": "Portal e-KYC Terpisah + Cek Manual",
+      "durationSeconds": 780,
+      "description": "Petugas membuka aplikasi e-KYC terpisah untuk mencocokkan KTP dan swafoto.",
+      "eventTopic": "manual.review.queue",
+      "eventSummary": "Antrean verifikasi operator karena belum tersambung event otomatis."
+    },
+    {
+      "id": "scoring",
+      "title": "Credit scoring",
+      "system": "Ekspor Spreadsheet + Scoring Legacy",
+      "durationSeconds": 660,
+      "description": "Data nasabah ditarik melalui koneksi point-to-point ke modul scoring lama.",
+      "eventTopic": "p2p.sync.scoring",
+      "eventSummary": "Menunggu balasan sinkronisasi dan pengecekan manual SLIK."
+    },
+    {
+      "id": "decision",
+      "title": "Keputusan",
+      "system": "Persetujuan Berjenjang + Input Ulang",
+      "durationSeconds": 540,
+      "description": "Hasil skor disalin manual ke Core Lending untuk persetujuan penyelia.",
+      "eventTopic": "manual.approval.log",
+      "eventSummary": "Persetujuan dicatat manual; berisiko tertunda saat volume tinggi."
+    },
+    {
+      "id": "disbursement",
+      "title": "Pencairan",
+      "system": "File Batch Payment Gateway",
+      "durationSeconds": 480,
+      "description": "Instruksi transfer digabung dalam berkas batch dan diproses berkala.",
+      "eventTopic": "batch.disbursement.csv",
+      "eventSummary": "Total 45 menit normal; hingga 6 jam saat jam puncak."
+    }
+  ]
+}
