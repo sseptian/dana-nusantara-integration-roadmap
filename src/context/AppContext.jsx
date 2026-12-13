@@ -1,53 +1,80 @@
 import { createContext, useContext, useState } from 'react';
 import initialCustomers from '../data/customers.json';
+import initialDashboard from '../data/dashboard.json';
 import privacyData from '../data/privacy.json';
+import { formatNowTimeWib, formatStopwatch } from '../utils/format';
 
 const AppContext = createContext(null);
 
 export const DEMO_STEPS = [
   {
     step: 1,
+    shortLabel: 'Pengajuan',
     route: '/pengajuan',
     title: 'Pengajuan Pinjaman Real-Time',
     instruction:
-      'Ajukan pinjaman dummy dan amati keputusan kredit selesai di bawah 5 menit pada mode To-Be.',
+      'Isi atau gunakan contoh data, klik Ajukan, dan lihat pemrosesan otomatis selesai <= 05:00.',
   },
   {
     step: 2,
-    route: '/pengajuan',
-    title: 'Aliran Event Kafka & Notifikasi',
-    instruction:
-      'Periksa log topik Kafka (loan.submitted hingga disbursement.sent) serta notifikasi SMS/WhatsApp terkirim.',
-  },
-  {
-    step: 3,
+    shortLabel: 'Customer 360',
     route: '/customer-360',
     title: 'Customer 360 Terpadu',
     instruction:
-      'Buka profil nasabah yang sama dalam satu layar terpadu dan uji penggabungan profil ganda.',
+      'Tinjau profil nasabah yang sama beserta pinjaman baru dan uji penggabungan profil ganda.',
+  },
+  {
+    step: 3,
+    shortLabel: 'Dashboard',
+    route: '/dashboard',
+    title: 'Dashboard Operasional & Pelaporan OJK',
+    instruction:
+      'Lihat transaksi pencairan baru di tabel rekonsiliasi T+0, log event Kafka, dan kirim laporan OJK/SLIK.',
   },
   {
     step: 4,
-    route: '/dashboard',
-    title: 'Rekonsiliasi T+0 & Laporan OJK/SLIK',
+    shortLabel: 'Privasi',
+    route: '/privasi',
+    title: 'Consent, ROPA & SOP Insiden',
     instruction:
-      'Lihat rekonsiliasi otomatis T+0, skor kualitas data, grafik SLA, dan kirim laporan OJK/SLIK.',
-  },
-  {
-    step: 5,
-    route: '/arsitektur',
-    title: 'Peta Integrasi As-Is vs To-Be',
-    instruction:
-      'Gunakan toggle As-Is | To-Be untuk membandingkan 23 koneksi point-to-point dengan arsitektur Kong + Kafka.',
+      'Uji pencabutan consent dengan log audit, tinjau ROPA, dan simulasikan SOP breach 3 x 24 jam.',
   },
 ];
 
 export function AppProvider({ children }) {
-  const [mode, setMode] = useState('to-be');
   const [demoStep, setDemoStep] = useState(null);
   const [customers, setCustomers] = useState(initialCustomers);
   const [selectedCustomerId, setSelectedCustomerId] = useState(initialCustomers[0].id);
+  const [reconciliationRows, setReconciliationRows] = useState(
+    initialDashboard.reconciliationRows
+  );
+  const [ojkExtraLoans, setOjkExtraLoans] = useState([]);
+  const [eventStream, setEventStream] = useState([
+    {
+      id: 'EVT-INIT-1',
+      topic: 'payment.settled',
+      timestamp: '14:05:12 WIB',
+      summary: 'TRX-20261213-001 (Budi Santoso) cocok otomatis di rekonsiliasi T+0.',
+      payload: '{"trxId":"TRX-20261213-001","kanal":"VA BCA","nominal":1185000}',
+    },
+    {
+      id: 'EVT-INIT-2',
+      topic: 'reconciliation.mismatch',
+      timestamp: '11:52:41 WIB',
+      summary: 'TRX-20261213-004 (Dewi Lestari) terdeteksi selisih nominal untuk ditindaklanjuti.',
+      payload: '{"trxId":"TRX-20261213-004","kanal":"VA Mandiri","nominal":1620000}',
+    },
+  ]);
   const [consents, setConsents] = useState(privacyData.consents);
+  const [consentAuditLog, setConsentAuditLog] = useState([
+    {
+      id: 'AUD-INIT-01',
+      topic: 'consent.revoked',
+      timestamp: '12 Desember 2026 09:30 WIB',
+      summary: 'Siti Rahmawati mencabut consent "Penawaran produk & promosi personal" (v2.4 UU PDP).',
+      payload: '{"consentId":"CNS-2026-03","status":"Dicabut"}',
+    },
+  ]);
   const [lastSubmittedLoan, setLastSubmittedLoan] = useState(null);
   const [ojkReportSent, setOjkReportSent] = useState({
     sent: false,
@@ -56,7 +83,6 @@ export function AppProvider({ children }) {
   });
 
   const startDemo = () => {
-    setMode('to-be');
     setDemoStep(1);
   };
 
@@ -64,12 +90,18 @@ export function AppProvider({ children }) {
     setDemoStep(null);
   };
 
-  const recordApprovedLoan = ({ nama, nik, nominal, tenor, durationSeconds }) => {
+  const recordApprovedLoan = ({ nama, nik, nominal, tenor, durationSeconds, events = [] }) => {
     const loanCode = `LN-2026-${String(Math.floor(1700 + Math.random() * 200))}`;
+    const trxCode = `TRX-20261213-${String(Math.floor(100 + Math.random() * 899))}`;
     const today = '2026-12-13';
     const nowTime = new Date().toLocaleTimeString('id-ID', {
       hour: '2-digit',
       minute: '2-digit',
+    });
+    const fullTime = new Date().toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
     });
 
     let matchedId = null;
@@ -97,7 +129,7 @@ export function AppProvider({ children }) {
           ekyc: {
             status: 'Terverifikasi',
             skorBiometrik: 97.6,
-            waktuVerifikasi: '16 detik',
+            waktuVerifikasi: '00:16',
             sumber: 'Dukcapil + Liveness Detection',
             terakhirDiperbarui: `${today} ${nowTime}`,
           },
@@ -123,7 +155,7 @@ export function AppProvider({ children }) {
             {
               waktu: `${today} ${nowTime}`,
               kanal: 'Kafka Event (disbursement.sent)',
-              ringkasan: `Pengajuan ${loanCode} senilai Rp ${Number(nominal).toLocaleString('id-ID')} disetujui dan dicairkan dalam ${durationSeconds} detik.`,
+              ringkasan: `Pengajuan ${loanCode} senilai Rp ${Number(nominal).toLocaleString('id-ID')} disetujui dan dicairkan dalam ${formatStopwatch(durationSeconds)}.`,
             },
           ],
           consentStatus: {
@@ -166,7 +198,7 @@ export function AppProvider({ children }) {
             {
               waktu: `${today} ${nowTime}`,
               kanal: 'Kafka Event (disbursement.sent)',
-              ringkasan: `Pinjaman ${loanCode} (${tenor} bulan) cair otomatis dan notifikasi terkirim.`,
+              ringkasan: `Pinjaman ${loanCode} (${tenor} bulan) cair otomatis (${formatStopwatch(durationSeconds)}) dan notifikasi terkirim.`,
             },
             ...customer.logInteraksi,
           ],
@@ -174,17 +206,91 @@ export function AppProvider({ children }) {
       });
     });
 
+    // Tambahkan transaksi pencairan baru ke tabel rekonsiliasi Dashboard
+    setReconciliationRows((prev) => {
+      const duplicateCheck = prev.some(
+        (r) =>
+          r.nasabah.toLowerCase() === nama.trim().toLowerCase() &&
+          r.nominal === Number(nominal) &&
+          r.isFromDemo
+      );
+      if (duplicateCheck) return prev;
+      return [
+        {
+          id: trxCode,
+          nasabah: nama.trim(),
+          kanal: 'BI-FAST Pencairan',
+          nominal: Number(nominal),
+          status: 'Cocok',
+          sla: 'T+0',
+          waktu: fullTime,
+          isFromDemo: true,
+        },
+        ...prev,
+      ];
+    });
+
+    // Catat ke paket pelaporan OJK/SLIK
+    setOjkExtraLoans((prev) => [
+      {
+        loanCode,
+        nama: nama.trim(),
+        nominal: Number(nominal),
+        tenor: Number(tenor),
+        waktu: fullTime,
+      },
+      ...prev,
+    ]);
+
+    // Catat event ke stream global Dashboard
+    if (events.length > 0) {
+      setEventStream((prev) => [
+        ...events.slice().reverse().map((evt, i) => ({
+          id: `EVT-DEMO-${Date.now()}-${i}`,
+          topic: evt.topic,
+          timestamp: evt.timestamp,
+          summary: `${nama.trim()} (${loanCode}): ${evt.summary}`,
+          payload: evt.payload,
+        })),
+        ...prev,
+      ]);
+    }
+
     if (matchedId) {
       setSelectedCustomerId(matchedId);
     }
     setLastSubmittedLoan({
       loanCode,
-      nama,
+      trxCode,
+      nama: nama.trim(),
       nik,
       nominal: Number(nominal),
       tenor: Number(tenor),
       durationSeconds,
     });
+  };
+
+  const resolveReconciliationDiff = (trxId) => {
+    setReconciliationRows((prev) =>
+      prev.map((row) => {
+        if (row.id !== trxId) return row;
+        return {
+          ...row,
+          status: 'Cocok',
+          sla: 'T+0 (Terselesaikan)',
+        };
+      })
+    );
+    setEventStream((prev) => [
+      {
+        id: `EVT-RECON-${Date.now()}`,
+        topic: 'reconciliation.resolved',
+        timestamp: formatNowTimeWib(),
+        summary: `Selisih transaksi ${trxId} diselesaikan dan jurnal disinkronkan.`,
+        payload: `{"trxId":"${trxId}","status":"Cocok"}`,
+      },
+      ...prev,
+    ]);
   };
 
   const mergeCustomerDuplicate = (customerId) => {
@@ -232,6 +338,7 @@ export function AppProvider({ children }) {
     let targetCustomerId = null;
     let nextStatus = null;
     let tujuanText = '';
+    let nasabahName = '';
 
     setConsents((prev) =>
       prev.map((item) => {
@@ -239,13 +346,28 @@ export function AppProvider({ children }) {
         nextStatus = item.status === 'Aktif' ? 'Dicabut' : 'Aktif';
         targetCustomerId = item.customerId;
         tujuanText = item.tujuan;
+        nasabahName = item.nasabah;
         return {
           ...item,
           status: nextStatus,
-          waktu: '2026-12-13 14:26 WIB',
+          waktu: `13 Desember 2026 ${formatNowTimeWib()}`,
         };
       })
     );
+
+    if (nasabahName && nextStatus) {
+      setConsentAuditLog((prev) => [
+        {
+          id: `AUD-${Date.now()}`,
+          topic: nextStatus === 'Dicabut' ? 'consent.revoked' : 'consent.granted',
+          tone: nextStatus === 'Dicabut' ? 'warn' : 'ok',
+          timestamp: formatNowTimeWib(),
+          summary: `${nasabahName} mengubah status consent "${tujuanText}" menjadi ${nextStatus}.`,
+          payload: `{"consentId":"${consentId}","status":"${nextStatus}"}`,
+        },
+        ...prev,
+      ]);
+    }
 
     if (targetCustomerId && nextStatus) {
       setCustomers((prev) =>
@@ -267,22 +389,28 @@ export function AppProvider({ children }) {
   };
 
   const submitOjkReport = () => {
+    const receipt = `SLIK-OJK-${Math.floor(100000 + Math.random() * 899999)}`;
+    const timestamp = formatNowTimeWib();
     setOjkReportSent({
       sent: true,
-      receipt: `SLIK-OJK-${Math.floor(100000 + Math.random() * 899999)}`,
-      timestamp: new Date().toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      }),
+      receipt,
+      timestamp,
     });
+    setEventStream((prev) => [
+      {
+        id: `EVT-OJK-${Date.now()}`,
+        topic: 'regulator.ojk.submitted',
+        timestamp,
+        summary: `Laporan SLIK/OJK terkirim otomatis dengan tanda terima ${receipt}.`,
+        payload: `{"receipt":"${receipt}","extraLoans":${ojkExtraLoans.length}}`,
+      },
+      ...prev,
+    ]);
   };
 
   return (
     <AppContext.Provider
       value={{
-        mode,
-        setMode,
         demoStep,
         setDemoStep,
         startDemo,
@@ -290,7 +418,12 @@ export function AppProvider({ children }) {
         customers,
         selectedCustomerId,
         setSelectedCustomerId,
+        reconciliationRows,
+        resolveReconciliationDiff,
+        ojkExtraLoans,
+        eventStream,
         consents,
+        consentAuditLog,
         toggleConsent,
         recordApprovedLoan,
         mergeCustomerDuplicate,

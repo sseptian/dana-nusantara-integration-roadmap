@@ -1,8 +1,8 @@
-# Prototype Demo — PT Dana Nusantara Digital
+# Demo Platform Pinjaman — PT Dana Nusantara Digital
 
-Aplikasi web **prototype demo (frontend-only)** untuk memvisualisasikan arsitektur target (*to-be*) hasil roadmap integrasi pada platform pinjaman online hipotetis berizin OJK, **PT Dana Nusantara Digital**, guna keperluan video demo mata kuliah **Integrasi Aplikasi Korporasi**.
+Aplikasi web **prototype demo (frontend-only)** untuk memvisualisasikan sistem platform pinjaman online hipotetis berizin OJK, **PT Dana Nusantara Digital**.
 
-> **Catatan:** Aplikasi ini adalah **Prototype** dengan seluruh data dummy lokal (`/src/data/*.json`) dan simulasi *real-time* menggunakan `setTimeout`/`setInterval`. Tidak ada backend, basis data, ataupun autentikasi produksi.
+> **Catatan:** Aplikasi ini adalah **Prototype - data dummy** dengan seluruh data tersimpan di `/src/data/*.json` dan alur *real-time* disimulasikan di sisi klien.
 
 ## Cara Menjalankan
 
@@ -13,20 +13,17 @@ npm run dev
 
 Setelah dijalankan, buka URL lokal yang ditampilkan oleh Vite (umumnya `http://localhost:5173`).
 
-## Daftar Layar
+## Alur Demo Terpandu (4 Langkah)
 
-1. **Beranda (`/`)**: Ringkasan masalah kondisi *As-Is* (45 menit persetujuan, 360 jam/bulan kerja manual, 23 koneksi point-to-point, 4 alur manual) vs target *To-Be* (<= 5 menit, T+0, otomatis, 360 derajat), serta tombol **"Mulai Demo"** untuk menjalankan panduan skenario 5 langkah.
-2. **Layar 1 — Pengajuan Pinjaman Real-Time (`/pengajuan`)**: Form pengajuan dummy, stopwatch simulasi, timeline 5 tahap otomatis (*Pengajuan diterima -> Verifikasi e-KYC -> Credit scoring -> Keputusan -> Pencairan*), log topik Kafka pada panel *Event yang mengalir*, dan notifikasi dummy SMS/WhatsApp terkirim.
-3. **Layar 2 — Customer 360 (`/customer-360`)**: Pencarian + 4 nasabah dummy, banner perbandingan 4 aplikasi terpisah (*As-Is*) vs 1 layar terpadu (*To-Be*), serta deteksi profil ganda (~8% pada kondisi *As-Is*) dengan tombol **"Gabungkan profil"**.
-4. **Layar 3 — Dashboard Operasional (`/dashboard`)**: Kartu KPI *As-Is* vs *To-Be*, tabel rekonsiliasi pembayaran (`T+0` vs `T+3`), panel pelaporan OJK/SLIK dengan tombol **"Kirim laporan"**, grafik Recharts (Latency API p95 `< 300 ms`, Scoring `< 2 detik`, Uptime `99,95%`, Data Freshness), serta **DQ Score** untuk 4 domain data.
-5. **Layar 4 — Peta Integrasi (`/arsitektur`)**: Visualisasi interaktif dengan animasi transisi antara kondisi *As-Is* (10 aplikasi, 23 garis *point-to-point*, 4 alur file manual) dan *To-Be* (Kong API Gateway, Kafka Event Backbone, BigQuery, DataHub, Vault/Keycloak, Prometheus + Grafana).
-6. **Layar 5 — Consent & ROPA (`/privasi`)**: Tabel *consent* nasabah dengan tombol cabut *consent*, tabel ROPA ringkas, indikator Pejabat PDP, dan SOP penanganan pelanggaran data `3 × 24 jam`.
+Klik tombol **"Mulai Demo"** di Beranda untuk memunculkan bilah navigasi tetap di bagian atas:
+`1. Pengajuan -> 2. Customer 360 -> 3. Dashboard -> 4. Privasi`
 
-## Skenario Demo Video
+Data pengajuan pinjaman yang disetujui di `/pengajuan` otomatis terbawa lewat state global ke `/customer-360` (membuka nasabah yang sama) serta ke `/dashboard` (menambah transaksi rekonsiliasi `T+0`, kontrak di laporan OJK/SLIK, dan log event Kafka).
 
-Klik tombol **"Mulai Demo"** di Beranda untuk mengikuti alur terpandu:
-1. Nasabah mengajukan pinjaman di `/pengajuan` dan melihat keputusan cepat <= 5 menit.
-2. Event Kafka mengalir dan notifikasi dummy terkirim.
-3. CS membuka `/customer-360` untuk melihat profil terpadu nasabah yang sama.
-4. `/dashboard` menampilkan rekonsiliasi `T+0` dan pengiriman laporan OJK/SLIK otomatis.
-5. `/arsitektur` dibuka untuk membandingkan topologi *As-Is* dan *To-Be*.
+## Daftar Halaman
+
+1. **Beranda (`/`)**: Judul demo, pengantar singkat, tombol besar **"Mulai Demo"**, dan kartu pintas ke 4 halaman demo.
+2. **Pengajuan Pinjaman (`/pengajuan`)**: Form ringkas (validasi NIK 16 digit, format Rupiah langsung, tombol *Isi contoh data* & *Reset*), stopwatch besar `mm:ss`, progress bar target `<= 05:00`, timeline 5 tahap dengan ikon & durasi `mm:ss`, terminal gelap `"Event yang mengalir"`, serta kartu hasil dengan notifikasi SMS/WhatsApp.
+3. **Customer 360 (`/customer-360`)**: Pencarian *autocomplete* + 4 nasabah dummy, tampilan 2 kolom (profil, e-KYC, consent, riwayat pinjaman, pembayaran, keluhan, log interaksi), serta penggabungan profil ganda dengan pratinjau perbandingan dua profil.
+4. **Dashboard Operasional (`/dashboard`)**: KPI operasional, rekonsiliasi `T+0` dengan tombol **"Selesaikan selisih"**, pelaporan OJK/SLIK dengan stepper 3 tahap & dialog konfirmasi, grafik latency (`< 300 ms`, `< 2 detik`), uptime (`99,95%`), DQ Score DataHub (`95%` & `98%`), serta log event real-time.
+5. **Consent & ROPA (`/privasi`)**: 3 tab (**Consent** dengan dialog pencabutan & log audit mini, **ROPA** dengan tooltip dasar pemrosesan & retensi, dan **Insiden** dengan Pejabat PDP + simulasi hitung mundur SOP *breach* `3 × 24 jam`).

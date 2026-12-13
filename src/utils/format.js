@@ -4,8 +4,28 @@ const rupiahFormatter = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 0,
 });
 
+const dateFormatterId = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
 export function formatRupiah(value) {
   return rupiahFormatter.format(Number(value) || 0);
+}
+
+export function formatPercent(value, decimals = 1) {
+  const num = Number(value);
+  if (Number.isNaN(num)) return '0%';
+  return `${num.toFixed(decimals).replace('.', ',')}%`;
+}
+
+export function formatDateId(isoDate) {
+  if (!isoDate) return '-';
+  const normalized = isoDate.includes('T') ? isoDate : `${isoDate}T00:00:00`;
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return dateFormatterId.format(parsed);
 }
 
 export function formatStopwatch(totalSeconds) {

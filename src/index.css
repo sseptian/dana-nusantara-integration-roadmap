@@ -1,21 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  --dn-ground: #F5F7F8;
+  /* Ground & Surfaces */
+  --dn-ground: #F4F7F9;
   --dn-surface: #FFFFFF;
-  --dn-surface-alt: #EEF3F5;
-  --dn-border: #D9E2E6;
-  --dn-ink: #102229;
-  --dn-ink-muted: #4A5D66;
+  --dn-surface-alt: #EDF2F5;
+  --dn-border: #D5DFE5;
+
+  /* Typography & Ink */
+  --dn-ink: #0F1D24;
+  --dn-ink-muted: #334752;
+
+  /* Brand & Active Teal / Hijau */
+  --dn-teal-bg: #F0FAF8;
+  --dn-teal-soft: #E3F4F0;
+  --dn-teal-border: #99D5C9;
   --dn-accent: #0E6F78;
   --dn-accent-hover: #0A5860;
   --dn-accent-soft: #E3F1F2;
+
+  /* Status */
   --dn-ok: #166534;
-  --dn-ok-soft: #E6F4EA;
+  --dn-ok-soft: #DCFCE7;
+  --dn-ok-border: #86EFAC;
   --dn-warn: #9A3412;
   --dn-warn-soft: #FEF3C7;
-  --dn-danger: #991B1B;
+  --dn-danger: #B91C1C;
   --dn-danger-soft: #FEE2E2;
+
+  /* Terminal Gelap */
+  --dn-terminal-bg: #0D181E;
+  --dn-terminal-surface: #13222B;
+  --dn-terminal-border: #223540;
 }
 
 @layer base {
@@ -24,6 +40,8 @@
     background-color: var(--dn-ground);
     color: var(--dn-ink);
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     margin: 0;
   }
@@ -45,14 +63,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.arch-layer {
-  transition: opacity 280ms ease, transform 280ms ease;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .arch-layer {
-    transition: none;
-  }
   *,
   *::before,
   *::after {

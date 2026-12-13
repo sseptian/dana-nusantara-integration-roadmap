@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
+  Cell,
   Line,
   LineChart,
   ReferenceLine,
@@ -12,108 +12,127 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CheckCircle2, FileCheck, Send } from 'lucide-react';
+import { Check, CheckCircle2, FileCheck, Send, Wrench, X } from 'lucide-react';
 import dashboardData from '../data/dashboard.json';
 import { useApp } from '../context/AppContext';
-import { formatRupiah } from '../utils/format';
-import StatusBadge from '../components/StatusBadge';
+import { formatPercent, formatRupiah } from '../utils/format';
+import {
+  Badge,
+  Card,
+  EmptyState,
+  KpiCard,
+  PageHeader,
+  SectionHeader,
+  TerminalPanel,
+} from '../components/ui';
 
 export default function DashboardPage() {
-  const { mode, ojkReportSent, submitOjkReport } = useApp();
+  const {
+    reconciliationRows,
+    resolveReconciliationDiff,
+    ojkExtraLoans,
+    eventStream,
+    ojkReportSent,
+    submitOjkReport,
+    lastSubmittedLoan,
+  } = useApp();
+
   const [reconFilter, setReconFilter] = useState('semua');
+  const [ojkConfirmOpen, setOjkConfirmOpen] = useState(false);
   const [sendingReport, setSendingReport] = useState(false);
 
-  const kpis = mode === 'to-be' ? dashboardData.kpiCards.toBe : dashboardData.kpiCards.asIs;
-  const ojk = mode === 'to-be' ? dashboardData.ojkReporting.toBe : dashboardData.ojkReporting.asIs;
+  const { kpiCards, ojkReporting, latencySeries, uptimeFreshnessSeries, dqScores } =
+    dashboardData;
 
-  const filteredReconRows = dashboardData.reconciliationRows.filter((row) => {
-    const status = mode === 'to-be' ? row.statusToBe : row.statusAsIs;
-    if (reconFilter === 'cocok') return status === 'Cocok';
-    if (reconFilter === 'selisih') return status !== 'Cocok';
-    return true;
-  });
+  const filteredReconRows = useMemo(() => {
+    return reconciliationRows.filter((row) => {
+      if (reconFilter === 'cocok') return row.status === 'Cocok';
+      if (reconFilter === 'selisih') return row.status !== 'Cocok';
+      return true;
+    });
+  }, [reconciliationRows, reconFilter]);
 
-  const handleSendReport = () => {
+  const handleConfirmSendReport = () => {
+    setOjkConfirmOpen(false);
     setSendingReport(true);
     setTimeout(() => {
       submitOjkReport();
       setSendingReport(false);
-    }, 800);
+    }, 650);
   };
+
+  const ojkSteps = [
+    { id: 'prepared', label: 'Disiapkan', done: true },
+    { id: 'validated', label: 'Divalidasi', done: true },
+    { id: 'sent', label: 'Terkirim', done: ojkReportSent.sent },
+  ];
 
   return (
     <div className="space-y-6">
-      {/* Header & Kartu KPI */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#102229]">
-              Dashboard Operasional & Kualitas Data
-            </h1>
-            <p className="text-sm text-[#4A5D66] mt-0.5">
-              {mode === 'to-be'
-                ? 'Menampilkan metrik target arsitektur To-Be (Gateway, Kafka Event, BigQuery, DataHub).'
-                : 'Menampilkan metrik kondisi As-Is (Point-to-Point, rekonsiliasi manual T+3).'}
-            </p>
-          </div>
-          <StatusBadge tone={mode === 'to-be' ? 'ok' : 'warn'}>
-            {mode === 'to-be' ? 'Mode To-Be Aktif' : 'Mode As-Is Aktif'}
-          </StatusBadge>
-        </div>
+      <PageHeader
+        title="Dashboard Operasional & Kualitas Data"
+        purpose="Pemantauan KPI layanan kredit real-time, rekonsiliasi pembayaran T+0, metrik SLA platform, skor kualitas data DataHub, dan pelaporan OJK/SLIK."
+      />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {kpis.map((card) => (
-            <div
+      {lastSubmittedLoan && (
+        <div
+          role="status"
+          className="bg-[#DCFCE7] border border-[#86EFAC] rounded-lg px-5 py-3.5 flex items-center gap-2.5 text-sm font-semibold text-[#166534]"
+        >
+          <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <span>
+            Transaksi pencairan {lastSubmittedLoan.trxCode} ({lastSubmittedLoan.nama} ·{' '}
+            {formatRupiah(lastSubmittedLoan.nominal)}) telah masuk ke rekonsiliasi T+0, paket OJK/SLIK, dan log event.
+          </span>
+        </div>
+      )}
+
+      {/* Baris Atas KpiCard */}
+      <section className="space-y-3">
+        <SectionHeader
+          title="Ringkasan KPI Layanan"
+          subtitle="Indikator kinerja operasional platform pinjaman digital secara real-time."
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          {kpiCards.map((card) => (
+            <KpiCard
               key={card.id}
-              className="bg-white border border-[#D9E2E6] rounded-lg p-4 space-y-2"
-            >
-              <p className="text-xs font-medium text-[#4A5D66]">{card.label}</p>
-              <p className="text-2xl font-bold text-[#102229] tabular-nums">
-                {card.value}
-              </p>
-              <p
-                className={`text-xs font-medium ${
-                  card.status === 'ok'
-                    ? 'text-[#166534]'
-                    : card.status === 'warn'
-                    ? 'text-[#9A3412]'
-                    : 'text-[#991B1B]'
-                }`}
-              >
-                {card.delta}
-              </p>
-            </div>
+              label={card.label}
+              value={card.value}
+              deltaText={card.subtext}
+              tone={card.status}
+              trend="up"
+            />
           ))}
         </div>
       </section>
 
-      {/* Tabel Rekonsiliasi + Panel OJK/SLIK */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Tabel Rekonsiliasi Pembayaran */}
-        <div className="lg:col-span-7 bg-white border border-[#D9E2E6] rounded-lg overflow-hidden">
-          <div className="p-4 sm:p-5 border-b border-[#D9E2E6] flex flex-wrap items-center justify-between gap-3">
+      {/* Tabel Rekonsiliasi T+0 + Panel OJK/SLIK */}
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <Card className="xl:col-span-7 overflow-hidden">
+          <div className="p-5 border-b border-[#D5DFE5] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#102229]">
-                Rekonsiliasi Pembayaran ({mode === 'to-be' ? 'T+0 Otomatis' : 'T+3 Manual'})
+              <h2 className="text-lg font-bold text-[#0F1D24]">
+                Rekonsiliasi Pembayaran Otomatis (T+0)
               </h2>
-              <p className="text-xs text-[#4A5D66] mt-0.5">
-                Pencocokan mutasi Payment Gateway terhadap jurnal Core Lending & ERP.
+              <p className="text-sm text-[#334752] mt-0.5">
+                Pencocokan mutasi Payment Gateway terhadap jurnal Core Lending &amp; ERP.
               </p>
             </div>
-            <div className="inline-flex rounded border border-[#D9E2E6] bg-[#EEF3F5] p-0.5">
+            <div className="inline-flex rounded border border-[#D5DFE5] bg-[#EDF2F5] p-1">
               {[
                 { id: 'semua', label: 'Semua' },
                 { id: 'cocok', label: 'Cocok' },
-                { id: 'selisih', label: 'Selisih / Tunda' },
+                { id: 'selisih', label: 'Selisih' },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setReconFilter(tab.id)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-sm cursor-pointer ${
+                  className={`px-3 py-1.5 text-sm font-semibold rounded-sm cursor-pointer ${
                     reconFilter === tab.id
-                      ? 'bg-white text-[#102229]'
-                      : 'text-[#4A5D66]'
+                      ? 'bg-white text-[#0F1D24]'
+                      : 'text-[#334752] hover:text-[#0F1D24]'
                   }`}
                 >
                   {tab.label}
@@ -122,98 +141,153 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#EEF3F5] border-b border-[#D9E2E6] text-[#102229]">
-                  <th className="py-2.5 px-4 font-semibold">Transaksi</th>
-                  <th className="py-2.5 px-4 font-semibold">Kanal</th>
-                  <th className="py-2.5 px-4 font-semibold text-right">Nominal</th>
-                  <th className="py-2.5 px-4 font-semibold">Status</th>
-                  <th className="py-2.5 px-4 font-semibold">SLA</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#D9E2E6]">
-                {filteredReconRows.map((row) => {
-                  const statusLabel = mode === 'to-be' ? row.statusToBe : row.statusAsIs;
-                  const slaLabel = mode === 'to-be' ? row.slaToBe : row.slaAsIs;
-                  const isOk = statusLabel === 'Cocok';
-                  return (
-                    <tr key={row.id}>
-                      <td className="py-2.5 px-4">
-                        <p className="font-semibold text-[#102229] tabular-nums">{row.id}</p>
-                        <p className="text-[#4A5D66]">{row.nasabah} · {row.waktu}</p>
-                      </td>
-                      <td className="py-2.5 px-4 text-[#102229]">{row.kanal}</td>
-                      <td className="py-2.5 px-4 text-right font-semibold text-[#102229] tabular-nums">
-                        {formatRupiah(row.nominal)}
-                      </td>
-                      <td className="py-2.5 px-4">
-                        <StatusBadge tone={isOk ? 'ok' : 'warn'}>
-                          {statusLabel}
-                        </StatusBadge>
-                      </td>
-                      <td className="py-2.5 px-4 font-medium text-[#102229] tabular-nums">
-                        {slaLabel}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          {filteredReconRows.length === 0 ? (
+            <div className="p-5">
+              <EmptyState
+                title="Tidak ada transaksi pada filter ini"
+                description="Semua selisih sudah diselesaikan atau ganti filter ke Semua."
+              />
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-[#EDF2F5] border-b border-[#D5DFE5] text-[#0F1D24]">
+                    <th className="py-3 px-4 font-bold">Transaksi</th>
+                    <th className="py-3 px-4 font-bold">Kanal</th>
+                    <th className="py-3 px-4 font-bold text-right">Nominal</th>
+                    <th className="py-3 px-4 font-bold">Status</th>
+                    <th className="py-3 px-4 font-bold">SLA</th>
+                    <th className="py-3 px-4 font-bold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#D5DFE5]">
+                  {filteredReconRows.map((row) => {
+                    const isOk = row.status === 'Cocok';
+                    return (
+                      <tr
+                        key={row.id}
+                        className={!isOk ? 'bg-[#FEF2F2]' : row.isFromDemo ? 'bg-[#F0FAF8]' : ''}
+                      >
+                        <td className="py-3 px-4">
+                          <p className="font-bold text-[#0F1D24] tabular-nums">{row.id}</p>
+                          <p className="text-[#334752]">
+                            {row.nasabah} · {row.waktu}
+                          </p>
+                        </td>
+                        <td className="py-3 px-4 text-[#0F1D24]">{row.kanal}</td>
+                        <td className="py-3 px-4 text-right font-bold text-[#0F1D24] tabular-nums">
+                          {formatRupiah(row.nominal)}
+                        </td>
+                        <td className="py-3 px-4">
+                          <Badge tone={isOk ? 'ok' : 'danger'}>{row.status}</Badge>
+                        </td>
+                        <td className="py-3 px-4">
+                          <Badge tone="accent" showIcon={false}>
+                            {row.sla}
+                          </Badge>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          {!isOk ? (
+                            <button
+                              type="button"
+                              onClick={() => resolveReconciliationDiff(row.id)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#0E6F78] hover:bg-[#0A5860] text-white text-sm font-semibold cursor-pointer"
+                            >
+                              <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
+                              Selesaikan selisih
+                            </button>
+                          ) : (
+                            <span className="text-sm font-medium text-[#334752]">-</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
 
-        {/* Panel Pelaporan OJK/SLIK */}
-        <div className="lg:col-span-5 bg-white border border-[#D9E2E6] rounded-lg p-5 space-y-4">
+        {/* Panel OJK/SLIK */}
+        <Card className="xl:col-span-5 p-5 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <FileCheck className="w-4 h-4 text-[#0E6F78]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[#102229]">
+              <FileCheck className="w-5 h-5 text-[#0E6F78]" aria-hidden="true" />
+              <h2 className="text-lg font-bold text-[#0F1D24]">
                 Pelaporan OJK / SLIK
               </h2>
             </div>
-            <StatusBadge
-              tone={
-                ojkReportSent.sent && mode === 'to-be'
-                  ? 'ok'
-                  : mode === 'to-be'
-                  ? 'accent'
-                  : 'warn'
-              }
-            >
-              {ojkReportSent.sent && mode === 'to-be' ? 'Terkirim' : ojk.statusAwal}
-            </StatusBadge>
+            <Badge tone={ojkReportSent.sent ? 'ok' : 'accent'}>
+              {ojkReportSent.sent ? 'Terkirim' : ojkReporting.statusAwal}
+            </Badge>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="bg-[#EEF3F5] rounded p-3">
-              <p className="text-[#4A5D66]">Skor Validasi Data</p>
-              <p className="text-2xl font-bold text-[#102229] tabular-nums mt-0.5">
-                {ojk.skorValidasi}%
+          {/* Stepper 3 Tahap */}
+          <div className="grid grid-cols-3 gap-2">
+            {ojkSteps.map((step, index) => (
+              <div
+                key={step.id}
+                className={`p-3 rounded-lg border text-center space-y-1 ${
+                  step.done
+                    ? 'bg-[#DCFCE7] border-[#86EFAC] text-[#166534]'
+                    : 'bg-[#EDF2F5] border-[#D5DFE5] text-[#334752]'
+                }`}
+              >
+                <div className="flex items-center justify-center gap-1.5 text-sm font-bold">
+                  {step.done ? (
+                    <Check className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <span className="tabular-nums">{index + 1}.</span>
+                  )}
+                  <span>{step.label}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="bg-[#EDF2F5] rounded-lg p-3.5">
+              <p className="text-[#334752]">Skor Validasi Data</p>
+              <p className="text-2xl font-bold text-[#0F1D24] tabular-nums mt-0.5">
+                {formatPercent(ojkReporting.skorValidasi, 1)}
               </p>
             </div>
-            <div className="bg-[#EEF3F5] rounded p-3">
-              <p className="text-[#4A5D66]">Anomali Terbuka</p>
-              <p className="text-2xl font-bold text-[#102229] tabular-nums mt-0.5">
-                {ojk.anomaliTerbuka}
+            <div className="bg-[#EDF2F5] rounded-lg p-3.5">
+              <p className="text-[#334752]">Anomali Terbuka</p>
+              <p className="text-2xl font-bold text-[#0F1D24] tabular-nums mt-0.5">
+                {ojkReporting.anomaliTerbuka}
               </p>
             </div>
           </div>
 
-          <div className="text-xs space-y-1">
-            <p className="text-[#4A5D66]">
-              Periode: <span className="font-semibold text-[#102229]">{ojk.periode}</span>
+          <div className="text-sm space-y-1">
+            <p className="text-[#334752]">
+              Periode: <span className="font-bold text-[#0F1D24]">{ojkReporting.periode}</span>
             </p>
-            <p className="text-[#4A5D66]">
-              Saluran: <span className="font-medium text-[#102229]">{ojk.saluran}</span>
+            <p className="text-[#334752]">
+              Saluran: <span className="font-semibold text-[#0F1D24]">{ojkReporting.saluran}</span>
             </p>
           </div>
 
-          <ul className="space-y-1.5 text-xs text-[#102229] bg-[#F5F7F8] border border-[#D9E2E6] rounded p-3">
-            {ojk.pemeriksaan.map((item) => (
+          {ojkExtraLoans.length > 0 && (
+            <div className="p-3 rounded-lg bg-[#F0FAF8] border border-[#99D5C9] text-sm space-y-1">
+              <p className="font-bold text-[#0B5C63]">
+                Kontrak Baru Masuk Paket Pelaporan ({ojkExtraLoans.length}):
+              </p>
+              {ojkExtraLoans.map((item) => (
+                <p key={item.loanCode} className="text-[#0F1D24] tabular-nums">
+                  {item.loanCode} — {item.nama} ({formatRupiah(item.nominal)} · {item.tenor} bln)
+                </p>
+              ))}
+            </div>
+          )}
+
+          <ul className="space-y-1.5 text-sm text-[#0F1D24] bg-[#F4F7F9] border border-[#D5DFE5] rounded-lg p-3.5">
+            {ojkReporting.pemeriksaan.map((item) => (
               <li key={item} className="flex items-start gap-2">
-                <span className="text-[#0E6F78] font-bold">·</span>
+                <CheckCircle2 className="w-4 h-4 text-[#0E6F78] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{item}</span>
               </li>
             ))}
@@ -223,15 +297,15 @@ export default function DashboardPage() {
             <div
               role="status"
               aria-live="polite"
-              className="p-3 rounded bg-[#E6F4EA] border border-[#B7DFC2] text-xs text-[#166534] flex items-start gap-2"
+              className="p-3.5 rounded-lg bg-[#DCFCE7] border border-[#86EFAC] text-sm text-[#166534] flex items-start gap-2.5"
             >
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="font-semibold">
-                  Laporan dummy berhasil dikirim ke OJK/SLIK Gateway
+                <p className="font-bold">
+                  Laporan berhasil dikirim ke OJK/SLIK Gateway
                 </p>
                 <p className="tabular-nums mt-0.5">
-                  Nomor tanda terima: {ojkReportSent.receipt} · {ojkReportSent.timestamp}
+                  Tanda terima: {ojkReportSent.receipt} · {ojkReportSent.timestamp}
                 </p>
               </div>
             </div>
@@ -240,211 +314,261 @@ export default function DashboardPage() {
           <button
             type="button"
             disabled={sendingReport}
-            onClick={handleSendReport}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-[#0E6F78] hover:bg-[#0A5860] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
+            onClick={() => setOjkConfirmOpen(true)}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#0E6F78] hover:bg-[#0A5860] disabled:opacity-50 text-white text-base font-bold cursor-pointer"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
             {sendingReport ? 'Mengirim laporan…' : 'Kirim laporan'}
           </button>
-        </div>
+        </Card>
       </section>
 
-      {/* Grafik Metrik dengan Garis Ambang Target */}
+      {/* Dialog Konfirmasi Kirim Laporan OJK/SLIK */}
+      {ojkConfirmOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#0F1D24]/50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ojk-confirm-title"
+        >
+          <div className="bg-white border border-[#D5DFE5] rounded-lg max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 id="ojk-confirm-title" className="text-lg font-bold text-[#0F1D24]">
+                Konfirmasi Pengiriman Laporan OJK/SLIK
+              </h3>
+              <button
+                type="button"
+                onClick={() => setOjkConfirmOpen(false)}
+                aria-label="Tutup konfirmasi"
+                className="p-1 rounded hover:bg-[#EDF2F5] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-sm text-[#334752] leading-relaxed">
+              Anda akan mengirim paket pelaporan periode{' '}
+              <span className="font-bold text-[#0F1D24]">{ojkReporting.periode}</span> dengan skor validasi{' '}
+              <span className="font-bold text-[#0F1D24]">{formatPercent(ojkReporting.skorValidasi, 1)}</span>.
+              Lanjutkan simulasi pengiriman?
+            </p>
+            <div className="flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setOjkConfirmOpen(false)}
+                className="px-4 py-2 rounded border border-[#D5DFE5] bg-[#EDF2F5] text-sm font-semibold text-[#0F1D24] cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmSendReport}
+                className="px-4 py-2 rounded bg-[#0E6F78] hover:bg-[#0A5860] text-white text-sm font-bold cursor-pointer"
+              >
+                Ya, Kirim Sekarang
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Grafik Metrik dengan Garis Ambang Berlabel */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Grafik 1: Latency API p95 */}
-        <div className="bg-white border border-[#D9E2E6] rounded-lg p-5 space-y-3">
+        <Card className="p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#102229]">
+              <h2 className="text-lg font-bold text-[#0F1D24]">
                 Latency API p95 (ms)
               </h2>
-              <p className="text-xs text-[#4A5D66]">
-                Target SLA To-Be: &lt; 300 ms (garis putus-putus)
+              <p className="text-sm text-[#334752]">
+                Target SLA Kong API Gateway: &lt; 300 ms
               </p>
             </div>
-            <StatusBadge tone={mode === 'to-be' ? 'ok' : 'warn'}>
-              {mode === 'to-be' ? 'p95: 182–248 ms' : 'p95: 620–1.180 ms'}
-            </StatusBadge>
+            <Badge tone="ok">p95: 182–248 ms</Badge>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={dashboardData.latencySeries} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+              <LineChart data={latencySeries} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8EC" />
-                <XAxis dataKey="jam" tick={{ fontSize: 12, fill: '#4A5D66' }} />
-                <YAxis tick={{ fontSize: 12, fill: '#4A5D66' }} unit=" ms" />
+                <XAxis dataKey="jam" tick={{ fontSize: 13, fill: '#334752' }} />
+                <YAxis domain={[0, 340]} tick={{ fontSize: 13, fill: '#334752' }} unit=" ms" />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
                 <ReferenceLine
                   y={300}
                   stroke="#166534"
                   strokeDasharray="4 4"
-                  label={{ value: 'Target < 300 ms', position: 'insideTopRight', fill: '#166534', fontSize: 11 }}
+                  label={{ value: 'Ambang < 300 ms', position: 'insideTopRight', fill: '#166534', fontSize: 12 }}
                 />
                 <Line
                   type="monotone"
-                  dataKey="apiToBe"
-                  name="To-Be (Kong Gateway)"
+                  dataKey="apiMs"
+                  name="Latency API p95 (ms)"
                   stroke="#0E6F78"
                   strokeWidth={2.5}
-                  dot={{ r: 3 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="apiAsIs"
-                  name="As-Is (Point-to-Point)"
-                  stroke="#9A3412"
-                  strokeWidth={2}
-                  strokeDasharray="5 5"
-                  dot={{ r: 3 }}
+                  dot={(props) => (
+                    <circle
+                      key={`dot-api-${props.index}`}
+                      cx={props.cx}
+                      cy={props.cy}
+                      r={4.5}
+                      fill={props.value >= 300 ? '#DC2626' : '#0E6F78'}
+                    />
+                  )}
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </Card>
 
-        {/* Grafik 2: Latency Scoring & Uptime */}
-        <div className="bg-white border border-[#D9E2E6] rounded-lg p-5 space-y-3">
+        <Card className="p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#102229]">
+              <h2 className="text-lg font-bold text-[#0F1D24]">
                 Latency Credit Scoring (detik)
               </h2>
-              <p className="text-xs text-[#4A5D66]">
-                Target SLA To-Be: &lt; 2 detik (garis ambang)
+              <p className="text-sm text-[#334752]">
+                Target SLA Scoring Service: &lt; 2 detik
               </p>
             </div>
-            <StatusBadge tone={mode === 'to-be' ? 'ok' : 'warn'}>
-              {mode === 'to-be' ? 'Rata-rata 1,38 detik' : 'Rata-rata 12,4 detik'}
-            </StatusBadge>
+            <Badge tone="ok">Rata-rata 1,38 detik</Badge>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={dashboardData.latencySeries} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+              <BarChart data={latencySeries} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8EC" />
-                <XAxis dataKey="jam" tick={{ fontSize: 12, fill: '#4A5D66' }} />
-                <YAxis tick={{ fontSize: 12, fill: '#4A5D66' }} unit=" dtk" />
+                <XAxis dataKey="jam" tick={{ fontSize: 13, fill: '#334752' }} />
+                <YAxis domain={[0, 2.4]} tick={{ fontSize: 13, fill: '#334752' }} unit=" dtk" />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
                 <ReferenceLine
                   y={2}
                   stroke="#166534"
                   strokeDasharray="4 4"
-                  label={{ value: 'Target < 2 dtk', position: 'insideTopRight', fill: '#166534', fontSize: 11 }}
+                  label={{ value: 'Ambang < 2 dtk', position: 'insideTopRight', fill: '#166534', fontSize: 12 }}
                 />
-                <Bar dataKey="scoringToBe" name="To-Be (Scoring Service)" fill="#0E6F78" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="scoringAsIs" name="As-Is (Legacy Batch)" fill="#D97706" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="scoringSec" name="Latency Scoring (detik)" radius={[4, 4, 0, 0]}>
+                  {latencySeries.map((entry, idx) => (
+                    <Cell key={`sc-${idx}`} fill={entry.scoringSec >= 2 ? '#DC2626' : '#0E6F78'} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </Card>
       </section>
 
-      {/* Grafik 3: Uptime & Data Freshness + DQ Score */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-6 bg-white border border-[#D9E2E6] rounded-lg p-5 space-y-3">
+      {/* Uptime + DQ Score + Log Event Real-Time */}
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <Card className="xl:col-span-4 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#102229]">
-                Uptime Platform (%) & Data Freshness
+              <h2 className="text-lg font-bold text-[#0F1D24]">
+                Uptime &amp; Data Freshness
               </h2>
-              <p className="text-xs text-[#4A5D66]">
-                Target ketersediaan: 99,95% · Freshness To-Be: &lt; 1 menit vs As-Is 150–360 menit
-              </p>
+              <p className="text-sm text-[#334752]">Target ketersediaan: 99,95%</p>
             </div>
-            <StatusBadge tone="accent">Target 99,95%</StatusBadge>
+            <Badge tone="ok">99,98%</Badge>
           </div>
-          <div className="h-60 w-full">
+
+          <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={dashboardData.uptimeFreshnessSeries} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+              <LineChart data={uptimeFreshnessSeries} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8EC" />
-                <XAxis dataKey="hari" tick={{ fontSize: 12, fill: '#4A5D66' }} />
-                <YAxis domain={[98, 100.05]} tick={{ fontSize: 12, fill: '#4A5D66' }} unit="%" />
+                <XAxis dataKey="hari" tick={{ fontSize: 13, fill: '#334752' }} />
+                <YAxis domain={[99.85, 100.02]} tick={{ fontSize: 12, fill: '#334752' }} unit="%" />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
                 <ReferenceLine
                   y={99.95}
                   stroke="#166534"
                   strokeDasharray="4 4"
-                  label={{ value: 'Target 99,95%', position: 'insideBottomRight', fill: '#166534', fontSize: 11 }}
+                  label={{ value: 'Target 99,95%', position: 'insideBottomRight', fill: '#166534', fontSize: 12 }}
                 />
                 <Line
                   type="monotone"
-                  dataKey="uptimeToBe"
-                  name="Uptime To-Be (%)"
+                  dataKey="uptime"
+                  name="Uptime (%)"
                   stroke="#0E6F78"
                   strokeWidth={2.5}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="uptimeAsIs"
-                  name="Uptime As-Is (%)"
-                  stroke="#9A3412"
-                  strokeWidth={2}
+                  dot={(props) => (
+                    <circle
+                      key={`up-${props.index}`}
+                      cx={props.cx}
+                      cy={props.cy}
+                      r={4.5}
+                      fill={props.value < 99.95 ? '#DC2626' : '#0E6F78'}
+                    />
+                  )}
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <div className="grid grid-cols-2 gap-3 text-xs pt-1">
-            <div className="p-3 rounded bg-[#E3F1F2]">
-              <p className="text-[#0E6F78] font-medium">Data Freshness (To-Be)</p>
-              <p className="text-base font-bold text-[#102229] tabular-nums mt-0.5">
-                24 detik (Kafka -&gt; BigQuery)
-              </p>
-            </div>
-            <div className="p-3 rounded bg-[#EEF3F5]">
-              <p className="text-[#4A5D66] font-medium">Data Freshness (As-Is)</p>
-              <p className="text-base font-bold text-[#9A3412] tabular-nums mt-0.5">
-                3–6 jam (Batch DWH)
-              </p>
-            </div>
-          </div>
-        </div>
 
-        {/* Panel DQ Score per Domain */}
-        <div className="lg:col-span-6 bg-white border border-[#D9E2E6] rounded-lg p-5 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="p-3.5 rounded-lg bg-[#ECFDF5] border border-[#86EFAC]">
+            <p className="text-sm text-[#166534] font-semibold">Data Freshness Real-Time</p>
+            <p className="text-lg font-bold text-[#0F1D24] tabular-nums mt-0.5">
+              00:24 (Kafka -&gt; BigQuery)
+            </p>
+          </div>
+        </Card>
+
+        {/* Panel DQ Score per Domain dengan Target 95% dan 98% */}
+        <Card className="xl:col-span-4 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#102229]">
-                DQ Score per Domain Data (DataHub)
+              <h2 className="text-lg font-bold text-[#0F1D24]">
+                DQ Score DataHub
               </h2>
-              <p className="text-xs text-[#4A5D66]">
-                Penilaian kelengkapan, keunikan, dan ketepatan waktu di 4 domain utama.
-              </p>
+              <p className="text-sm text-[#334752]">Garis target 95% dan 98%</p>
             </div>
-            <StatusBadge tone={mode === 'to-be' ? 'ok' : 'warn'}>
-              {mode === 'to-be' ? 'Rata-rata 99,3%' : 'Rata-rata 86,8%'}
-            </StatusBadge>
+            <Badge tone="ok">Rata-rata 99,3%</Badge>
           </div>
 
-          <div className="space-y-3.5">
-            {dashboardData.dqScores.map((item) => {
-              const score = mode === 'to-be' ? item.skorToBe : item.skorAsIs;
-              const note = mode === 'to-be' ? item.catatanToBe : item.catatanAsIs;
+          <div className="space-y-4">
+            {dqScores.map((item) => {
+              const meetsIdeal = item.skor >= 98;
               return (
                 <div key={item.domain} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#102229]">{item.domain}</span>
-                    <span
-                      className={`font-bold tabular-nums ${
-                        score >= 95 ? 'text-[#166534]' : 'text-[#9A3412]'
-                      }`}
-                    >
-                      {score}%
-                    </span>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-bold text-[#0F1D24]">{item.domain}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold tabular-nums text-[#166534]">
+                        {formatPercent(item.skor, 1)}
+                      </span>
+                      <Badge tone={meetsIdeal ? 'ok' : 'accent'} showIcon={false}>
+                        {meetsIdeal ? '>= 98%' : '>= 95%'}
+                      </Badge>
+                    </div>
                   </div>
-                  <div className="w-full h-2.5 rounded bg-[#EEF3F5] overflow-hidden">
+                  <div className="relative w-full h-3.5 rounded-full bg-[#EDF2F5] overflow-hidden">
                     <div
-                      className={`h-full rounded ${
-                        score >= 95 ? 'bg-[#0E6F78]' : 'bg-[#D97706]'
-                      }`}
-                      style={{ width: `${score}%` }}
+                      className="h-full rounded-full bg-[#16A34A]"
+                      style={{ width: `${item.skor}%` }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      title="Target minimum 95%"
+                      className="absolute top-0 bottom-0 w-0.5 bg-[#0F1D24]/60"
+                      style={{ left: '95%' }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      title="Target ideal 98%"
+                      className="absolute top-0 bottom-0 w-0.5 bg-[#166534]"
+                      style={{ left: '98%' }}
                     />
                   </div>
-                  <p className="text-xs text-[#4A5D66]">{note}</p>
+                  <p className="text-sm text-[#334752]">{item.catatan}</p>
                 </div>
               );
             })}
           </div>
+        </Card>
+
+        {/* Log Event Operasional */}
+        <div className="xl:col-span-4">
+          <TerminalPanel
+            title="Log Event Operasional"
+            endpointLabel="kafka://broker-dn:9092"
+            entries={eventStream}
+          />
         </div>
       </section>
     </div>

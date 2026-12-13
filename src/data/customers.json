@@ -171,9 +171,9 @@
     },
     "duplicateCandidate": {
       "duplicateId": "CUST-0498-OLD",
-      "alasan": "NIK dan tanggal lahir identik dengan profil lama di sistem CRM (perbedaan nomor telepon lama 0815-9900-1122)",
+      "alasan": "NIK dan tanggal lahir identik dengan profil lama di registri nasabah (perbedaan nomor telepon lama 0815-9900-1122)",
       "tingkatKemiripan": "99,2%",
-      "estimasiAsIs": "Kondisi as-is mencatat sekitar 8% profil ganda akibat sinkronisasi batch CRM dan Core Lending.",
+      "keterangan": "Terdeteksi otomatis oleh aturan pencocokan identitas Master Data DataHub.",
       "dataTambahan": {
         "pinjamanLama": "LN-2024-0211 (Lunas - Rp 5.000.000)",
         "tiketTerkait": "TKT-1190 (Perubahan nomor HP tahun 2024)"

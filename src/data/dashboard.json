@@ -1,76 +1,42 @@
 {
-  "kpiCards": {
-    "toBe": [
-      {
-        "id": "approval_time",
-        "label": "Waktu persetujuan rata-rata",
-        "value": "3,9 menit",
-        "delta": "Target <= 5 menit terpenuhi",
-        "status": "ok"
-      },
-      {
-        "id": "manual_hours",
-        "label": "Jam kerja manual per bulan",
-        "value": "38 jam/bulan",
-        "delta": "Turun dari 360 jam/bulan (-89%)",
-        "status": "ok"
-      },
-      {
-        "id": "reconciliation",
-        "label": "Siklus rekonsiliasi pembayaran",
-        "value": "T+0 (Otomatis)",
-        "delta": "99,4% transaksi cocok real-time",
-        "status": "ok"
-      },
-      {
-        "id": "p2p_connections",
-        "label": "Koneksi point-to-point",
-        "value": "0 koneksi",
-        "delta": "23 koneksi digantikan Kong Gateway + Kafka",
-        "status": "ok"
-      }
-    ],
-    "asIs": [
-      {
-        "id": "approval_time",
-        "label": "Waktu persetujuan rata-rata",
-        "value": "45 menit",
-        "delta": "Hingga 6 jam saat jam puncak",
-        "status": "warn"
-      },
-      {
-        "id": "manual_hours",
-        "label": "Jam kerja manual per bulan",
-        "value": "360 jam/bulan",
-        "delta": "Entri ulang, rekonsiliasi CSV, dan cek 4 aplikasi",
-        "status": "danger"
-      },
-      {
-        "id": "reconciliation",
-        "label": "Siklus rekonsiliasi pembayaran",
-        "value": "T+3 (Manual)",
-        "delta": "4 alur berkas manual mingguan/harian",
-        "status": "warn"
-      },
-      {
-        "id": "p2p_connections",
-        "label": "Koneksi point-to-point",
-        "value": "23 koneksi",
-        "delta": "Integrasi rapat antar 10 aplikasi tanpa broker",
-        "status": "danger"
-      }
-    ]
-  },
+  "kpiCards": [
+    {
+      "id": "approval_time",
+      "label": "Waktu persetujuan rata-rata",
+      "value": "03:54",
+      "subtext": "Target SLA <= 05:00",
+      "status": "ok"
+    },
+    {
+      "id": "reconciliation",
+      "label": "Rekonsiliasi pembayaran",
+      "value": "T+0 Otomatis",
+      "subtext": "99,4% transaksi cocok real-time",
+      "status": "ok"
+    },
+    {
+      "id": "uptime",
+      "label": "Ketersediaan platform",
+      "value": "99,98%",
+      "subtext": "Target SLA >= 99,95%",
+      "status": "ok"
+    },
+    {
+      "id": "api_latency",
+      "label": "Latency API p95",
+      "value": "218 ms",
+      "subtext": "Target SLA < 300 ms · Scoring 1,38 dtk",
+      "status": "ok"
+    }
+  ],
   "reconciliationRows": [
     {
       "id": "TRX-20261213-001",
       "nasabah": "Budi Santoso",
       "kanal": "VA BCA",
       "nominal": 1185000,
-      "statusToBe": "Cocok",
-      "statusAsIs": "Menunggu Batch",
-      "slaToBe": "T+0",
-      "slaAsIs": "T+3",
+      "status": "Cocok",
+      "sla": "T+0",
       "waktu": "14:05:12"
     },
     {
@@ -78,10 +44,8 @@
       "nasabah": "Siti Rahmawati",
       "kanal": "QRIS Dinamis",
       "nominal": 1760000,
-      "statusToBe": "Cocok",
-      "statusAsIs": "Cocok",
-      "slaToBe": "T+0",
-      "slaAsIs": "T+3",
+      "status": "Cocok",
+      "sla": "T+0",
       "waktu": "13:48:30"
     },
     {
@@ -89,10 +53,8 @@
       "nasabah": "Hendra Wijaya",
       "kanal": "Autodebit BRI",
       "nominal": 1340000,
-      "statusToBe": "Cocok",
-      "statusAsIs": "Cocok",
-      "slaToBe": "T+0",
-      "slaAsIs": "T+3",
+      "status": "Cocok",
+      "sla": "T+0",
       "waktu": "12:15:04"
     },
     {
@@ -100,10 +62,8 @@
       "nasabah": "Dewi Lestari",
       "kanal": "VA Mandiri",
       "nominal": 1620000,
-      "statusToBe": "Selisih Nominal",
-      "statusAsIs": "Selisih Belum Terdeteksi",
-      "slaToBe": "T+0 (Alert Kafka)",
-      "slaAsIs": "T+3",
+      "status": "Selisih Nominal",
+      "sla": "T+0 (Alert Kafka)",
       "waktu": "11:52:41"
     },
     {
@@ -111,10 +71,8 @@
       "nasabah": "Rizky Pratama",
       "kanal": "VA BNI",
       "nominal": 2450000,
-      "statusToBe": "Cocok",
-      "statusAsIs": "Menunggu Batch",
-      "slaToBe": "T+0",
-      "slaAsIs": "T+3",
+      "status": "Cocok",
+      "sla": "T+0",
       "waktu": "11:19:08"
     },
     {
@@ -122,10 +80,8 @@
       "nasabah": "Andini Putri",
       "kanal": "E-Wallet OVO",
       "nominal": 920000,
-      "statusToBe": "Cocok",
-      "statusAsIs": "Selisih Biaya Admin",
-      "slaToBe": "T+0",
-      "slaAsIs": "T+3",
+      "status": "Cocok",
+      "sla": "T+0",
       "waktu": "10:42:19"
     },
     {
@@ -133,83 +89,59 @@
       "nasabah": "Fajar Nugroho",
       "kanal": "VA BCA",
       "nominal": 3100000,
-      "statusToBe": "Cocok",
-      "statusAsIs": "Cocok",
-      "slaToBe": "T+0",
-      "slaAsIs": "T+3",
+      "status": "Cocok",
+      "sla": "T+0",
       "waktu": "09:56:50"
     }
   ],
   "ojkReporting": {
-    "toBe": {
-      "periode": "Desember 2026 (Harian Otomatis)",
-      "statusAwal": "Siap Kirim Otomatis",
-      "skorValidasi": 99.6,
-      "anomaliTerbuka": 0,
-      "saluran": "Pipeline BigQuery -> OJK/SLIK Gateway",
-      "pemeriksaan": [
-        "Format NIK dan NPWP tervalidasi terhadap skema DataHub",
-        "Saldo baki debet cocok 100% dengan rekonsiliasi T+0",
-        "Tidak ada duplikasi ID debitur pada periode pelaporan"
-      ]
-    },
-    "asIs": {
-      "periode": "Desember 2026 (Kompilasi Manual)",
-      "statusAwal": "Perlu Perbaikan Data",
-      "skorValidasi": 84.5,
-      "anomaliTerbuka": 14,
-      "saluran": "Ekspor Excel/CSV dari Core Lending & Accounting",
-      "pemeriksaan": [
-        "14 baris memiliki perbedaan tanggal bayar antara Payment dan ERP",
-        "Rekonsiliasi T+3 menunda finalisasi laporan bulanan",
-        "Sekitar 8% profil ganda memerlukan pembersihan manual"
-      ]
-    }
+    "periode": "Desember 2026 (Harian Otomatis)",
+    "statusAwal": "Siap Kirim",
+    "skorValidasi": 99.6,
+    "anomaliTerbuka": 0,
+    "saluran": "Pipeline BigQuery -> OJK/SLIK Gateway",
+    "pemeriksaan": [
+      "Format NIK dan NPWP tervalidasi terhadap skema DataHub",
+      "Saldo baki debet cocok 100% dengan rekonsiliasi T+0",
+      "Tidak ada duplikasi ID debitur pada periode pelaporan"
+    ]
   },
   "latencySeries": [
-    { "jam": "08:00", "apiToBe": 182, "apiAsIs": 620, "scoringToBe": 1.12, "scoringAsIs": 8.4 },
-    { "jam": "10:00", "apiToBe": 215, "apiAsIs": 790, "scoringToBe": 1.38, "scoringAsIs": 11.2 },
-    { "jam": "12:00", "apiToBe": 248, "apiAsIs": 1180, "scoringToBe": 1.64, "scoringAsIs": 16.5 },
-    { "jam": "14:00", "apiToBe": 224, "apiAsIs": 940, "scoringToBe": 1.45, "scoringAsIs": 13.8 },
-    { "jam": "16:00", "apiToBe": 236, "apiAsIs": 1050, "scoringToBe": 1.52, "scoringAsIs": 15.1 },
-    { "jam": "18:00", "apiToBe": 195, "apiAsIs": 710, "scoringToBe": 1.21, "scoringAsIs": 9.6 }
+    { "jam": "08:00", "apiMs": 182, "scoringSec": 1.12 },
+    { "jam": "10:00", "apiMs": 215, "scoringSec": 1.38 },
+    { "jam": "12:00", "apiMs": 248, "scoringSec": 1.64 },
+    { "jam": "14:00", "apiMs": 224, "scoringSec": 1.45 },
+    { "jam": "16:00", "apiMs": 236, "scoringSec": 1.52 },
+    { "jam": "18:00", "apiMs": 195, "scoringSec": 1.21 }
   ],
   "uptimeFreshnessSeries": [
-    { "hari": "Sen", "uptimeToBe": 99.98, "uptimeAsIs": 98.9, "freshnessMenitToBe": 0.4, "freshnessMenitAsIs": 180 },
-    { "hari": "Sel", "uptimeToBe": 99.97, "uptimeAsIs": 99.1, "freshnessMenitToBe": 0.5, "freshnessMenitAsIs": 210 },
-    { "hari": "Rab", "uptimeToBe": 99.99, "uptimeAsIs": 98.4, "freshnessMenitToBe": 0.3, "freshnessMenitAsIs": 360 },
-    { "hari": "Kam", "uptimeToBe": 99.96, "uptimeAsIs": 99.0, "freshnessMenitToBe": 0.6, "freshnessMenitAsIs": 195 },
-    { "hari": "Jum", "uptimeToBe": 99.98, "uptimeAsIs": 98.7, "freshnessMenitToBe": 0.4, "freshnessMenitAsIs": 240 },
-    { "hari": "Sab", "uptimeToBe": 99.99, "uptimeAsIs": 99.2, "freshnessMenitToBe": 0.3, "freshnessMenitAsIs": 150 }
+    { "hari": "Sen", "uptime": 99.98, "freshnessDetik": 22 },
+    { "hari": "Sel", "uptime": 99.97, "freshnessDetik": 26 },
+    { "hari": "Rab", "uptime": 99.99, "freshnessDetik": 19 },
+    { "hari": "Kam", "uptime": 99.96, "freshnessDetik": 28 },
+    { "hari": "Jum", "uptime": 99.98, "freshnessDetik": 24 },
+    { "hari": "Sab", "uptime": 99.99, "freshnessDetik": 21 }
   ],
   "dqScores": [
     {
       "domain": "Nasabah",
-      "skorToBe": 98.8,
-      "skorAsIs": 86.2,
-      "catatanToBe": "Master Data terpadu di DataHub, duplikasi < 0,5%",
-      "catatanAsIs": "Sekitar 8% profil ganda antara CRM dan Core Lending"
+      "skor": 98.8,
+      "catatan": "Master Data terpadu di DataHub, duplikasi < 0,5%"
     },
     {
       "domain": "Pinjaman",
-      "skorToBe": 99.4,
-      "skorAsIs": 91.0,
-      "catatanToBe": "Validasi skema Kong API Gateway dan event terurut",
-      "catatanAsIs": "Perbedaan status akad saat input manual"
+      "skor": 99.4,
+      "catatan": "Validasi skema Kong API Gateway dan event terurut"
     },
     {
       "domain": "Pembayaran",
-      "skorToBe": 99.6,
-      "skorAsIs": 85.4,
-      "catatanToBe": "Matching otomatis T+0 melalui event Payment -> ERP",
-      "catatanAsIs": "Selisih tertunda hingga rekonsiliasi T+3"
+      "skor": 99.6,
+      "catatan": "Matching otomatis T+0 melalui event Payment -> ERP"
     },
     {
       "domain": "Pelaporan Regulator",
-      "skorToBe": 99.5,
-      "skorAsIs": 84.5,
-      "catatanToBe": "Aturan kualitas DataHub berjalan sebelum pengiriman SLIK/OJK",
-      "catatanAsIs": "Kompilasi CSV manual dari beberapa sumber"
+      "skor": 99.5,
+      "catatan": "Aturan kualitas DataHub berjalan sebelum pengiriman SLIK/OJK"
     }
   ]
 }

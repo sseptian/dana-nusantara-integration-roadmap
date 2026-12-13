@@ -1,5 +1,5 @@
 {
-  "toBeSteps": [
+  "steps": [
     {
       "id": "submitted",
       "title": "Pengajuan diterima",
@@ -34,63 +34,16 @@
       "durationSeconds": 36,
       "description": "Penetapan limit, bunga transparan, dan pembuatan akad digital otomatis.",
       "eventTopic": "loan.approved",
-      "eventSummary": "Pinjaman disetujui otomatis tanpa antrean verifikasi manual."
+      "eventSummary": "Pinjaman disetujui otomatis oleh mesin keputusan."
     },
     {
       "id": "disbursement",
       "title": "Pencairan",
       "system": "Payment Gateway + Notification Hub",
       "durationSeconds": 78,
-      "description": "Instruksi transfer BI-FAST/disbursement ke rekening nasabah dan pengiriman notifikasi.",
+      "description": "Instruksi transfer BI-FAST ke rekening nasabah dan pengiriman notifikasi.",
       "eventTopic": "disbursement.sent",
       "eventSummary": "Dana dikirim ke rekening tujuan dan bukti terkirim via SMS/WhatsApp."
-    }
-  ],
-  "asIsSteps": [
-    {
-      "id": "submitted",
-      "title": "Pengajuan diterima",
-      "system": "Web/Mobile -> Point-to-Point Core Lending",
-      "durationSeconds": 240,
-      "description": "Data masuk ke Core Lending dan menunggu sinkronisasi berkas ke CRM.",
-      "eventTopic": "batch.file.drop",
-      "eventSummary": "Menunggu jadwal transfer file CSV setiap 15 menit."
-    },
-    {
-      "id": "ekyc",
-      "title": "Verifikasi e-KYC",
-      "system": "Portal e-KYC Terpisah + Cek Manual",
-      "durationSeconds": 780,
-      "description": "Petugas membuka aplikasi e-KYC terpisah untuk mencocokkan KTP dan swafoto.",
-      "eventTopic": "manual.review.queue",
-      "eventSummary": "Antrean verifikasi operator karena belum tersambung event otomatis."
-    },
-    {
-      "id": "scoring",
-      "title": "Credit scoring",
-      "system": "Ekspor Spreadsheet + Scoring Legacy",
-      "durationSeconds": 660,
-      "description": "Data nasabah ditarik melalui koneksi point-to-point ke modul scoring lama.",
-      "eventTopic": "p2p.sync.scoring",
-      "eventSummary": "Menunggu balasan sinkronisasi dan pengecekan manual SLIK."
-    },
-    {
-      "id": "decision",
-      "title": "Keputusan",
-      "system": "Persetujuan Berjenjang + Input Ulang",
-      "durationSeconds": 540,
-      "description": "Hasil skor disalin manual ke Core Lending untuk persetujuan penyelia.",
-      "eventTopic": "manual.approval.log",
-      "eventSummary": "Persetujuan dicatat manual; berisiko tertunda saat volume tinggi."
-    },
-    {
-      "id": "disbursement",
-      "title": "Pencairan",
-      "system": "File Batch Payment Gateway",
-      "durationSeconds": 480,
-      "description": "Instruksi transfer digabung dalam berkas batch dan diproses berkala.",
-      "eventTopic": "batch.disbursement.csv",
-      "eventSummary": "Total 45 menit normal; hingga 6 jam saat jam puncak."
     }
   ]
 }
